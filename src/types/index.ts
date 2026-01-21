@@ -1,6 +1,7 @@
 export interface SalesRecord {
     month: string;
     sales: number;
+    orderCount: number;
     year: number;
     [key: string]: any;
 }

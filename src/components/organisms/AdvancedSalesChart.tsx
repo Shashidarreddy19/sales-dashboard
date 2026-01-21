@@ -16,18 +16,39 @@ export const AdvancedSalesChart: React.FC<AdvancedSalesChartProps> = ({ data, ty
 
 
 
+    const formatCurrency = (value: number) => {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            notation: 'compact',
+            maximumFractionDigits: 1
+        }).format(value);
+    };
+
     const renderChart = () => {
         switch (type) {
             case 'line':
                 return (
-                    <LineChart data={data}>
+                    <LineChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                         <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} dy={10} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} tickFormatter={(value) => `$${value}`} />
+                        <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#6B7280' }}
+                            tickFormatter={formatCurrency}
+                            width={45}
+                        />
                         <Tooltip
                             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                            formatter={(value: any) => {
+                                if (typeof value === 'number') {
+                                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+                                }
+                                return value;
+                            }}
                         />
-                        <Legend />
+                        <Legend verticalAlign="top" height={36} />
                         <Line
                             type="monotone"
                             dataKey="sales"
@@ -40,7 +61,7 @@ export const AdvancedSalesChart: React.FC<AdvancedSalesChartProps> = ({ data, ty
                 );
             case 'pie':
                 return (
-                    <PieChart>
+                    <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 20 }}>
                         <Pie
                             data={data}
                             cx="50%"
@@ -56,22 +77,39 @@ export const AdvancedSalesChart: React.FC<AdvancedSalesChartProps> = ({ data, ty
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
-                        <Tooltip />
-                        <Legend />
+                        <Tooltip formatter={(value: any) => {
+                            if (typeof value === 'number') {
+                                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+                            }
+                            return value;
+                        }} />
+                        <Legend verticalAlign="bottom" height={36} wrapperStyle={{ paddingTop: '20px' }} />
                     </PieChart>
                 );
             case 'bar':
             default:
                 return (
-                    <BarChart data={data}>
+                    <BarChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                         <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} dy={10} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} tickFormatter={(value) => `$${value}`} />
+                        <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#6B7280' }}
+                            tickFormatter={formatCurrency}
+                            width={45}
+                        />
                         <Tooltip
                             cursor={{ fill: '#F3F4F6' }}
                             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                            formatter={(value: any) => {
+                                if (typeof value === 'number') {
+                                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+                                }
+                                return value;
+                            }}
                         />
-                        <Legend wrapperStyle={{ paddingTop: '20px' }} />
+                        <Legend verticalAlign="top" height={36} wrapperStyle={{ paddingTop: '0px' }} />
                         <Bar dataKey="sales" fill="#4F46E5" radius={[4, 4, 0, 0]} barSize={40} />
                     </BarChart>
                 );

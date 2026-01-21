@@ -29,8 +29,24 @@ export default function DashboardPage() {
         fetchData();
     }, [year]);
 
-    const totalSales = data.reduce((acc, curr) => acc + curr.sales, 0);
-    const maxSale = Math.max(...data.map(d => d.sales), 0);
+    const [threshold, setThreshold] = useState<number>(0);
+
+    // ... useEffect ...
+
+    const handleApplyFilter = (val: number) => {
+        setThreshold(val);
+    };
+
+    const handleReset = () => {
+        setYear(2024);
+        setThreshold(0);
+        setChartType('bar');
+    };
+
+    const filteredData = data.filter(d => d.sales >= threshold);
+    const totalSales = filteredData.reduce((acc, curr) => acc + curr.sales, 0);
+    const maxSale = Math.max(...filteredData.map(d => d.sales), 0);
+    const activeRecords = filteredData.reduce((acc, curr) => acc + curr.orderCount, 0);
 
     return (
         <DashboardLayout>
@@ -39,6 +55,7 @@ export default function DashboardPage() {
                 <p className="text-gray-500 mt-1">Sales performance analytics for {year}.</p>
             </div>
 
+            {/* ... stats cards ... */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
                     <p className="text-sm font-medium text-gray-500">Total Sales ({year})</p>
@@ -50,7 +67,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
                     <p className="text-sm font-medium text-gray-500">Active Records</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{data.length}</p>
+                    <p className="text-2xl font-bold text-gray-900 mt-1">{activeRecords.toLocaleString()}</p>
                 </div>
             </div>
 
@@ -59,6 +76,8 @@ export default function DashboardPage() {
                 onYearChange={setYear}
                 chartType={chartType}
                 onChartTypeChange={setChartType}
+                onApplyFilter={handleApplyFilter}
+                onReset={handleReset}
             />
 
             {loading ? (
@@ -67,7 +86,7 @@ export default function DashboardPage() {
                 </div>
             ) : (
                 <AdvancedSalesChart
-                    data={data}
+                    data={filteredData}
                     type={chartType}
                 />
             )}

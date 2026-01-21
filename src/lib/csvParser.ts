@@ -20,7 +20,8 @@ export async function getSalesData(year: number): Promise<SalesRecord[]> {
         throw new Error('Invalid CSV format: Missing Order_Date or Revenue columns');
     }
 
-    const monthlyAggregation: { [key: string]: number } = {};
+    const monthlySales: { [key: string]: number } = {};
+    const monthlyOrders: { [key: string]: number } = {};
 
     // Initialize all months to 0
     const months = [
@@ -28,7 +29,10 @@ export async function getSalesData(year: number): Promise<SalesRecord[]> {
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
 
-    months.forEach(m => monthlyAggregation[m] = 0);
+    months.forEach(m => {
+        monthlySales[m] = 0;
+        monthlyOrders[m] = 0;
+    });
 
     // Skip header
     for (let i = 1; i < lines.length; i++) {
@@ -46,7 +50,9 @@ export async function getSalesData(year: number): Promise<SalesRecord[]> {
 
         // Parse Date (MM-DD-YY)
         const [month, day, yearShort] = dateStr.split('-');
-        let fullYear = parseInt(yearShort);
+        if (!month || !day || !yearShort) continue; // Skip invalid dates
+
+        let fullYear = parseInt(yearShort, 10);
         // Assumption: 20xx
         fullYear += 2000;
 
@@ -55,9 +61,11 @@ export async function getSalesData(year: number): Promise<SalesRecord[]> {
             if (!isNaN(revenue)) {
                 // Get month name (0-indexed month from dateStr split)
                 // month is '08', '12' etc.
-                const monthIndex = parseInt(month) - 1;
+                const monthIndex = parseInt(month, 10) - 1;
                 if (monthIndex >= 0 && monthIndex < 12) {
-                    monthlyAggregation[months[monthIndex]] += revenue;
+                    const monthName = months[monthIndex];
+                    monthlySales[monthName] += revenue;
+                    monthlyOrders[monthName] += 1;
                 }
             }
         }
@@ -65,7 +73,8 @@ export async function getSalesData(year: number): Promise<SalesRecord[]> {
 
     return months.map(m => ({
         month: m,
-        sales: monthlyAggregation[m],
+        sales: monthlySales[m],
+        orderCount: monthlyOrders[m],
         year: year
     }));
 }
