@@ -117,15 +117,19 @@ export const AdvancedSalesChart: React.FC<AdvancedSalesChartProps> = ({ data, ty
     };
 
     return (
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-[400px]">
-            <h3 className="text-lg font-semibold text-gray-800 mb-6">Sales Performance</h3>
-            <ResponsiveContainer width="100%" height="100%">
-                {data.length > 0 ? renderChart() : (
-                    <div className="flex items-center justify-center h-full text-gray-400">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-[400px] flex flex-col">
+            <h3 className="text-lg font-semibold text-gray-800 mb-6 shrink-0">Sales Performance</h3>
+            <div className="h-80">
+                {data.length === 0 ? (
+                    <div className="flex h-full items-center justify-center text-gray-400">
                         No data available.
                     </div>
+                ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                        {renderChart() as React.ReactElement}
+                    </ResponsiveContainer>
                 )}
-            </ResponsiveContainer>
+            </div>
         </div>
     );
 };
